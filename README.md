@@ -8,6 +8,21 @@ A mobile-first PWA for expense tracking and split settlement — built for coupl
 
 ---
 
+## Screenshots
+
+> Real screenshots from `npm run dev`. No Supabase project needed — the app
+> runs on mock data when the env vars are left blank, exactly as
+> `.env.example` describes.
+
+| Overview | Split |
+|---|---|
+| ![Overview](docs/screenshots/home.png) | ![Split](docs/screenshots/split.png) |
+
+The balance card answers the only question that matters day to day — who owes
+whom, and how much — before you scroll to anything else. Every expense keeps its
+payer and split so the net figure can always be traced back to the entries
+behind it.
+
 ## What It Does
 
 Pocket Treaty solves a real daily problem: when you and your partner (or family) take turns paying for meals, drinks, and outings, it's hard to track who owes whom. This app:
