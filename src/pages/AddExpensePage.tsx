@@ -5,7 +5,8 @@ import { toast } from '../stores/useToastStore'
 import { todayStr, nowTimeStr } from '../lib/date'
 import { suggestCategoryByTime } from '../lib/autofill'
 import { formatCurrency } from '../lib/settlement'
-import type { SplitType, Expense, ExpenseShare } from '../types/database'
+import { buildExpenseRecord } from '../lib/expense'
+import type { SplitType, ExpenseShare } from '../types/database'
 import { clsx } from 'clsx'
 import { ChevronLeft, Check } from 'lucide-react'
 
@@ -104,21 +105,12 @@ export default function AddExpensePage() {
     const now  = new Date().toISOString()
     const shares = buildShares(id, payerId, splitType, participants, numAmount)
 
-    const expense: Expense = {
+    const expense = buildExpenseRecord(
       id,
-      date,
-      time,
-      amount: numAmount,
-      categoryId,
-      merchantId: null,
-      title: title.trim(),
-      note: note.trim() || null,
-      payerPersonId: payerId,
-      splitType,
-      isSettled: false,
-      createdAt: isEditing ? (existing?.createdAt ?? now) : now,
-      updatedAt: now,
-    }
+      { date, time, amount: numAmount, categoryId, title, note, payerPersonId: payerId, splitType },
+      now,
+      isEditing ? existing : undefined,
+    )
 
     if (isEditing) {
       updateExpense(expense, shares)
