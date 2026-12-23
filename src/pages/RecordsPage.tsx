@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../stores/useAppStore'
 import { toast } from '../stores/useToastStore'
 import { formatDisplayDateTime } from '../lib/date'
+import { DATE_RANGE_LABEL, activeFilterCount as countFilters, filterRecords, type DateRange } from '../lib/records'
 import { clsx } from 'clsx'
 import { Pencil, Copy, Trash2, ChevronDown, X } from 'lucide-react'
 
@@ -19,6 +20,7 @@ export default function RecordsPage() {
 
   const [filterCategory, setFilterCategory] = useState('all')
   const [filterPayer,    setFilterPayer]    = useState('all')
+  const [filterRange,    setFilterRange]    = useState<DateRange>('all')
   const [deleteTarget,   setDeleteTarget]   = useState<string | null>(null)
   const [showFilters,    setShowFilters]    = useState(false)
 
@@ -27,17 +29,14 @@ export default function RecordsPage() {
   const getCategoryIcon = (id: string) => categories.find(c => c.id === id)?.icon ?? '📦'
 
   // ── Filtering ─────────────────────────────────────────────────────────
-  const filtered = [...expenses]
-    .filter(e => filterCategory === 'all' || e.categoryId === filterCategory)
-    .filter(e => filterPayer    === 'all' || e.payerPersonId === filterPayer)
-    .sort((a, b) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`))
-
-  const activeFilterCount =
-    (filterCategory !== 'all' ? 1 : 0) + (filterPayer !== 'all' ? 1 : 0)
+  const filter = { categoryId: filterCategory, payerId: filterPayer, range: filterRange }
+  const filtered = filterRecords(expenses, filter, new Date())
+  const activeFilterCount = countFilters(filter)
 
   function clearFilters() {
     setFilterCategory('all')
     setFilterPayer('all')
+    setFilterRange('all')
   }
 
   // ── Delete ────────────────────────────────────────────────────────────
@@ -94,6 +93,21 @@ export default function RecordsPage() {
       {/* Filter panel */}
       {showFilters && (
         <div className="card space-y-3">
+          {/* Date range filter */}
+          <div>
+            <p className="label-sm mb-2 block">日期</p>
+            <div className="flex flex-wrap gap-1.5">
+              {(Object.keys(DATE_RANGE_LABEL) as DateRange[]).map(r => (
+                <FilterChip
+                  key={r}
+                  active={filterRange === r}
+                  onClick={() => setFilterRange(r)}
+                  label={DATE_RANGE_LABEL[r]}
+                />
+              ))}
+            </div>
+          </div>
+
           {/* Category filter */}
           <div>
             <p className="label-sm mb-2 block">類別</p>
