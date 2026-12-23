@@ -18,7 +18,7 @@ Lightweight task board. See AGENTS.md §8 for lifecycle rules.
 ## Backlog
 
 ### Phase 4: Records and Editing
-- [ ] RecordsPage: filter by category, payer, date range
+- [x] RecordsPage: filter by category, payer, date range — 2026-12-24: date chips 全部／本週／本月／上個月 (weeks start Monday), logic in `src/lib/records.ts`, tested
 - [ ] Delete expense (cascade remove shares)
 - [ ] Edit expense (sync shares on update) — 2026-12-24: saving an edit no longer clears the merchant or the settled flag (`src/lib/expense.ts`, tested)
 - [x] Duplicate similar record shortcut — 2026-12-24: copy button on each record opens 「複製支出」 (`/add?copy=<id>`), dated now, keeps the merchant
