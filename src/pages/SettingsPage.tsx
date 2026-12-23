@@ -61,7 +61,7 @@ export default function SettingsPage() {
             匯出結算紀錄 CSV
           </button>
         </div>
-        <p className="text-xs text-gray-400 mt-3">CSV 匯出功能將於 Phase 8 完成</p>
+        <p className="text-xs text-gray-400 mt-3">檔名含今天日期;欄位用名稱而非內部代號,Excel 可直接開啟中文。</p>
       </Section>
 
       {/* About */}
