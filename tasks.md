@@ -50,12 +50,13 @@ Lightweight task board. See AGENTS.md §8 for lifecycle rules.
 - [ ] Basic error handling for failed Supabase calls
 - [ ] Update README.md with Supabase setup steps
 
-### Phase 8: CSV Export
-- [ ] Implement src/lib/csv.ts (exportExpenses, exportSettlements)
-- [ ] Export expenses CSV with human-readable columns (no raw IDs)
-- [ ] Export settlements CSV
-- [ ] Add export buttons to SettingsPage
-- [ ] Filename includes current date
+### Phase 8: CSV Export ✅ (2026-12-24)
+- [x] Implement src/lib/csv.ts (exportExpenses, exportSettlements)
+- [x] Export expenses CSV with human-readable columns (no raw IDs)
+- [x] Export settlements CSV
+- [x] Add export buttons to SettingsPage
+- [x] Filename includes current date
+- Notes: oldest first, one share column per person, UTF-8 BOM for Excel, CRLF, text that starts with = + - @ gets a leading apostrophe (formula injection). Tests: `src/lib/__tests__/csv.test.ts`.
 
 ### Phase 9: Smart Autofill
 - [ ] Expand src/lib/autofill.ts (category by merchant history, payer/split from history)
