@@ -19,8 +19,8 @@ Lightweight task board. See AGENTS.md §8 for lifecycle rules.
 
 ### Phase 4: Records and Editing
 - [x] RecordsPage: filter by category, payer, date range — 2026-12-24: date chips 全部／本週／本月／上個月 (weeks start Monday), logic in `src/lib/records.ts`, tested
-- [ ] Delete expense (cascade remove shares)
-- [ ] Edit expense (sync shares on update) — 2026-12-24: saving an edit no longer clears the merchant or the settled flag (`src/lib/expense.ts`, tested)
+- [x] Delete expense (cascade remove shares) — already built: 🗑 on each record opens a confirm sheet, `deleteExpense` drops the shares too, toast after; tested in `useAppStore.test.ts`
+- [x] Edit expense (sync shares on update) — `updateExpense` replaces that expense's shares (tested in `useAppStore.test.ts`); 2026-12-24: saving an edit no longer clears the merchant or the settled flag (`src/lib/expense.ts`, tested)
 - [x] Duplicate similar record shortcut — 2026-12-24: copy button on each record opens 「複製支出」 (`/add?copy=<id>`), dated now, keeps the merchant
 
 ### Phase 5: Settlement Page Complete ✅ (pulled forward)
@@ -37,7 +37,7 @@ Lightweight task board. See AGENTS.md §8 for lifecycle rules.
 - [ ] Polished AddExpense form (mobile-friendly inputs)
 - [ ] Empty states for all pages
 - [ ] lucide-react icons throughout
-- [ ] Toast / feedback on save/delete actions
+- [x] Toast / feedback on save/delete actions — `useToastStore` + `Toast.tsx`; add, edit, delete and repayment show a toast
 - [ ] Loading/saving states
 - [ ] Confirm mobile viewport is comfortable (bottom nav doesn't cover content)
 
