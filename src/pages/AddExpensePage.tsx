@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAppStore } from '../stores/useAppStore'
 import { toast } from '../stores/useToastStore'
 import { todayStr, nowTimeStr } from '../lib/date'
-import { suggestCategoryByTime } from '../lib/autofill'
+import { suggestCategoryByTime, suggestFromHistory } from '../lib/autofill'
 import { formatCurrency } from '../lib/settlement'
 import { buildExpenseRecord, copyForm } from '../lib/expense'
 import type { SplitType, ExpenseShare } from '../types/database'
@@ -12,6 +12,13 @@ import { ChevronLeft, Check } from 'lucide-react'
 
 const SELF_ID = 'me'
 const PARTNER_ID = 'girlfriend'
+
+const SPLIT_TEXT: Record<string, string> = {
+  equal: '平分',
+  single_person: '單人全擔',
+  none: '不分帳',
+  custom: '自訂',
+}
 
 function generateId() {
   return `exp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
@@ -72,6 +79,20 @@ export default function AddExpensePage() {
   const [payerId,    setPayerId]    = useState(source?.payerPersonId ?? PARTNER_ID)
   const [splitType,  setSplitType]  = useState<SplitType>(source?.splitType ?? 'equal')
   const [note,       setNote]       = useState(source?.note ?? '')
+
+  // same title as an earlier expense → offer its amount, category, payer and split (new expenses only)
+  const suggestion = isEditing || copiedFrom ? null : suggestFromHistory(title, expenses)
+  const suggestionDiffers = !!suggestion && (
+    suggestion.amount !== (parseFloat(amount) || 0) || suggestion.categoryId !== categoryId ||
+    suggestion.payerPersonId !== payerId || suggestion.splitType !== splitType
+  )
+  function applySuggestion() {
+    if (!suggestion) return
+    setAmount(String(suggestion.amount))
+    setCategoryId(suggestion.categoryId)
+    setPayerId(suggestion.payerPersonId)
+    setSplitType(suggestion.splitType)
+  }
 
   const participants = [SELF_ID, PARTNER_ID]
   const numAmount    = parseFloat(amount) || 0
@@ -199,6 +220,19 @@ export default function AddExpensePage() {
           onChange={e => setTitle(e.target.value)}
           className="w-full text-base font-medium text-gray-800 bg-transparent outline-none"
         />
+        {suggestion && suggestionDiffers && (
+          <button
+            type="button"
+            onClick={applySuggestion}
+            className="mt-3 w-full text-left rounded-xl bg-brand-bg px-3 py-2 text-xs text-gray-600 active:scale-[0.98] transition-transform"
+          >
+            上次（{suggestion.date}）：{formatCurrency(suggestion.amount)}
+            {' · '}{categories.find(c => c.id === suggestion.categoryId)?.name ?? suggestion.categoryId}
+            {' · '}{people.find(p => p.id === suggestion.payerPersonId)?.name ?? suggestion.payerPersonId}付
+            {' · '}{SPLIT_TEXT[suggestion.splitType] ?? suggestion.splitType}
+            <span className="ml-1 font-semibold text-brand-primary">套用</span>
+          </button>
+        )}
       </div>
 
       {/* Date & Time */}

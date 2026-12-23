@@ -59,8 +59,8 @@ Lightweight task board. See AGENTS.md §8 for lifecycle rules.
 - Notes: oldest first, one share column per person, UTF-8 BOM for Excel, CRLF, text that starts with = + - @ gets a leading apostrophe (formula injection). Tests: `src/lib/__tests__/csv.test.ts`.
 
 ### Phase 9: Smart Autofill
-- [ ] Expand src/lib/autofill.ts (category by merchant history, payer/split from history)
-- [ ] Show suggestions in AddExpensePage with one-tap apply
+- [x] Expand src/lib/autofill.ts (payer/split from history) — 2026-12-24: `suggestFromHistory` (same title → latest amount, category, payer, split). Category by merchant waits for a merchant field in the form.
+- [x] Show suggestions in AddExpensePage with one-tap apply — a 「上次…套用」 chip under 項目 on new expenses
 
 ### Phase 10: PWA + GitHub Pages Deployment
 - [ ] Install and configure vite-plugin-pwa (already in package.json)

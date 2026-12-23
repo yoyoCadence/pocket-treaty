@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { suggestCategoryByTime } from '../autofill'
+import { suggestCategoryByTime, suggestFromHistory } from '../autofill'
+import type { Expense } from '../../types/database'
 
 describe('suggestCategoryByTime', () => {
   // ── 早餐 05:00–09:59 ──────────────────────────────────────────────────
@@ -106,5 +107,34 @@ describe('suggestCategoryByTime', () => {
     for (const t of testTimes) {
       expect(valid.has(suggestCategoryByTime(t)), `time=${t}`).toBe(true)
     }
+  })
+})
+
+describe('suggestFromHistory', () => {
+  const mk = (id: string, title: string, date: string, time: string, amount: number, payer = 'me'): Expense => ({
+    id, date, time, amount, categoryId: 'drinks', merchantId: null, title, note: null, payerPersonId: payer,
+    splitType: 'equal', isSettled: false, createdAt: `${date}T${time}:00Z`, updatedAt: '',
+  })
+  const history = [
+    mk('a', '珍奶', '2026-12-01', '15:00', 60),
+    mk('b', ' 珍奶 ', '2026-12-20', '15:30', 65, 'girlfriend'),
+    mk('c', '珍奶', '2026-12-20', '09:00', 55),
+    mk('d', 'Taxi', '2026-12-10', '23:00', 300),
+  ]
+
+  it('uses the most recent expense with the same title', () => {
+    expect(suggestFromHistory('珍奶', history)).toEqual({
+      amount: 65, categoryId: 'drinks', payerPersonId: 'girlfriend', splitType: 'equal', date: '2026-12-20',
+    })
+  })
+
+  it('ignores case and surrounding spaces', () => {
+    expect(suggestFromHistory('  taxi ', history)?.amount).toBe(300)
+  })
+
+  it('needs the whole title, and gives nothing for an empty one', () => {
+    expect(suggestFromHistory('珍', history)).toBeNull()
+    expect(suggestFromHistory('   ', history)).toBeNull()
+    expect(suggestFromHistory('咖啡', [])).toBeNull()
   })
 })

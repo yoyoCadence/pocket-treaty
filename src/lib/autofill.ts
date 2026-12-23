@@ -1,5 +1,7 @@
+import type { Expense, SplitType } from '../types/database'
+
 // Smart autofill — Phase 9
-// Phase 1: only time-based category suggestion is active.
+// Time-based category, plus amount/category/payer/split from an earlier expense with the same title.
 
 export function suggestCategoryByTime(timeStr: string): string {
   const [h] = timeStr.split(':').map(Number)
@@ -10,7 +12,35 @@ export function suggestCategoryByTime(timeStr: string): string {
   return 'entertainment'  // late night / other
 }
 
-// Stubs for Phase 9
-// export function suggestCategoryByMerchant() {}
-// export function suggestPayerFromHistory() {}
-// export function suggestSplitModeFromHistory() {}
+export interface HistorySuggestion {
+  amount: number
+  categoryId: string
+  payerPersonId: string
+  splitType: SplitType
+  date: string        // when that expense was recorded, for the hint text
+}
+
+const normTitle = (t: string) => t.trim().toLowerCase()
+
+/**
+ * Same title as an earlier expense → that expense's amount, category, payer and split
+ * (the most recent one when there are several). Null when nothing matches.
+ */
+export function suggestFromHistory(title: string, expenses: Expense[]): HistorySuggestion | null {
+  const key = normTitle(title)
+  if (!key) return null
+  let best: Expense | null = null
+  for (const e of expenses) {
+    if (normTitle(e.title) !== key) continue
+    if (!best || `${e.date}${e.time}${e.createdAt}` > `${best.date}${best.time}${best.createdAt}`) best = e
+  }
+  return best && {
+    amount: best.amount,
+    categoryId: best.categoryId,
+    payerPersonId: best.payerPersonId,
+    splitType: best.splitType,
+    date: best.date,
+  }
+}
+
+// Not yet: category by merchant (the form has no merchant field yet)
