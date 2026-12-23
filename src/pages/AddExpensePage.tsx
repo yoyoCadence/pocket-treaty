@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAppStore } from '../stores/useAppStore'
 import { toast } from '../stores/useToastStore'
 import { todayStr, nowTimeStr } from '../lib/date'
 import { suggestCategoryByTime } from '../lib/autofill'
 import { formatCurrency } from '../lib/settlement'
-import { buildExpenseRecord } from '../lib/expense'
+import { buildExpenseRecord, copyForm } from '../lib/expense'
 import type { SplitType, ExpenseShare } from '../types/database'
 import { clsx } from 'clsx'
 import { ChevronLeft, Check } from 'lucide-react'
@@ -54,18 +54,24 @@ export default function AddExpensePage() {
 
   const isEditing = !!editId
   const existing  = isEditing ? expenses.find(e => e.id === editId) : undefined
+  // /add?copy=<id>: start from an earlier expense, dated now
+  const [searchParams] = useSearchParams()
+  const copyId    = isEditing ? null : searchParams.get('copy')
+  const copiedFrom = copyId ? expenses.find(e => e.id === copyId) : undefined
 
   const nowTime = nowTimeStr()
-  const [amount,     setAmount]     = useState(existing ? String(existing.amount) : '')
-  const [title,      setTitle]      = useState(existing?.title ?? '')
+  const [initial] = useState(() => copiedFrom ? copyForm(copiedFrom, todayStr(), nowTime) : undefined)
+  const source = existing ?? initial
+  const [amount,     setAmount]     = useState(source ? String(source.amount) : '')
+  const [title,      setTitle]      = useState(source?.title ?? '')
   const [date,       setDate]       = useState(existing?.date ?? todayStr())
   const [time,       setTime]       = useState(existing?.time ?? nowTime)
   const [categoryId, setCategoryId] = useState(
-    existing?.categoryId ?? suggestCategoryByTime(nowTime)
+    source?.categoryId ?? suggestCategoryByTime(nowTime)
   )
-  const [payerId,    setPayerId]    = useState(existing?.payerPersonId ?? PARTNER_ID)
-  const [splitType,  setSplitType]  = useState<SplitType>(existing?.splitType ?? 'equal')
-  const [note,       setNote]       = useState(existing?.note ?? '')
+  const [payerId,    setPayerId]    = useState(source?.payerPersonId ?? PARTNER_ID)
+  const [splitType,  setSplitType]  = useState<SplitType>(source?.splitType ?? 'equal')
+  const [note,       setNote]       = useState(source?.note ?? '')
 
   const participants = [SELF_ID, PARTNER_ID]
   const numAmount    = parseFloat(amount) || 0
@@ -110,6 +116,7 @@ export default function AddExpensePage() {
       { date, time, amount: numAmount, categoryId, title, note, payerPersonId: payerId, splitType },
       now,
       isEditing ? existing : undefined,
+      copiedFrom,
     )
 
     if (isEditing) {
@@ -141,7 +148,7 @@ export default function AddExpensePage() {
           <ChevronLeft size={22} />
         </button>
         <h1 className="text-xl font-bold text-brand-primary flex-1">
-          {isEditing ? '編輯支出' : '新增支出'}
+          {isEditing ? '編輯支出' : copiedFrom ? '複製支出' : '新增支出'}
         </h1>
         <button
           onClick={handleSave}
