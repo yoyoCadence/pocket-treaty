@@ -20,7 +20,7 @@ Lightweight task board. See AGENTS.md §8 for lifecycle rules.
 ### Phase 4: Records and Editing
 - [ ] RecordsPage: filter by category, payer, date range
 - [ ] Delete expense (cascade remove shares)
-- [ ] Edit expense (sync shares on update)
+- [ ] Edit expense (sync shares on update) — 2026-12-24: saving an edit no longer clears the merchant or the settled flag (`src/lib/expense.ts`, tested)
 - [ ] Duplicate similar record shortcut
 
 ### Phase 5: Settlement Page Complete ✅ (pulled forward)
