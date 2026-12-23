@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildExpenseRecord, type ExpenseForm } from '../expense'
+import { buildExpenseRecord, copyForm, type ExpenseForm } from '../expense'
 import type { Expense } from '../../types/database'
 
 const form: ExpenseForm = {
@@ -27,5 +27,25 @@ describe('buildExpenseRecord', () => {
     expect(e.updatedAt).toBe('2026-12-24T05:00:00Z')
     // the visible fields come from the form
     expect(e).toMatchObject({ date: '2026-12-24', amount: 240, title: '便當', note: '新備註', payerPersonId: 'me', splitType: 'equal' })
+  })
+})
+
+describe('copying an expense', () => {
+  const source: Expense = {
+    id: 'exp_3', date: '2026-12-20', time: '19:00', amount: 580, categoryId: 'dinner', merchantId: 'm_ramen',
+    title: '拉麵', note: null, payerPersonId: 'girlfriend', splitType: 'single_person', isSettled: true,
+    createdAt: '2026-12-20T11:00:00Z', updatedAt: '2026-12-20T11:00:00Z',
+  }
+
+  it('fills the form from the source but dates it now', () => {
+    expect(copyForm(source, '2026-12-24', '20:15')).toEqual({
+      date: '2026-12-24', time: '20:15', amount: 580, categoryId: 'dinner', title: '拉麵', note: '',
+      payerPersonId: 'girlfriend', splitType: 'single_person',
+    })
+  })
+
+  it('saves a new, unsettled expense that keeps the merchant', () => {
+    const e = buildExpenseRecord('exp_new', copyForm(source, '2026-12-24', '20:15'), '2026-12-24T12:15:00Z', undefined, source)
+    expect(e).toMatchObject({ id: 'exp_new', merchantId: 'm_ramen', isSettled: false, createdAt: '2026-12-24T12:15:00Z', date: '2026-12-24' })
   })
 })

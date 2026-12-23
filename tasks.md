@@ -21,7 +21,7 @@ Lightweight task board. See AGENTS.md §8 for lifecycle rules.
 - [ ] RecordsPage: filter by category, payer, date range
 - [ ] Delete expense (cascade remove shares)
 - [ ] Edit expense (sync shares on update) — 2026-12-24: saving an edit no longer clears the merchant or the settled flag (`src/lib/expense.ts`, tested)
-- [ ] Duplicate similar record shortcut
+- [x] Duplicate similar record shortcut — 2026-12-24: copy button on each record opens 「複製支出」 (`/add?copy=<id>`), dated now, keeps the merchant
 
 ### Phase 5: Settlement Page Complete ✅ (pulled forward)
 - [x] Display directional net balance with colour coding (red = I owe, green = I'm owed)

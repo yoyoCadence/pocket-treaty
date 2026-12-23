@@ -4,7 +4,7 @@ import { useAppStore } from '../stores/useAppStore'
 import { toast } from '../stores/useToastStore'
 import { formatDisplayDateTime } from '../lib/date'
 import { clsx } from 'clsx'
-import { Pencil, Trash2, ChevronDown, X } from 'lucide-react'
+import { Pencil, Copy, Trash2, ChevronDown, X } from 'lucide-react'
 
 const SPLIT_LABEL: Record<string, string> = {
   equal: '平分',
@@ -190,6 +190,14 @@ export default function RecordsPage() {
                       aria-label="編輯"
                     >
                       <Pencil size={14} />
+                    </button>
+                    <button
+                      onClick={() => navigate(`/add?copy=${expense.id}`)}
+                      className="p-1.5 rounded-lg text-gray-400 active:bg-gray-100 transition-colors"
+                      aria-label="複製成新的一筆"
+                      title="複製成新的一筆"
+                    >
+                      <Copy size={14} />
                     </button>
                     <button
                       onClick={() => setDeleteTarget(expense.id)}
